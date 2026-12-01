@@ -1,0 +1,30 @@
+{
+  "name": "automarket-api",
+  "version": "1.0.0",
+  "description": "API REST de AutoMarket con Node.js, Express, Sequelize (ORM), MySQL2, bcryptjs, JWT y CORS",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "express",
+    "mysql2",
+    "sequelize",
+    "jwt",
+    "bcrypt",
+    "cors",
+    "rest-api"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6",
+    "sequelize": "^6.37.7"
+  }
+}

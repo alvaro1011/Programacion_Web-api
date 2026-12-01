@@ -1,0 +1,284 @@
+{
+  "info": {
+    "name": "AutoMarket API",
+    "description": "Colección de Postman para probar la API REST de AutoMarket: registro, login JWT (con rol consultado desde MySQL) y los 6 endpoints CRUD de vehículos (GET, GET/:id, POST, PUT, PATCH, DELETE) con validaciones por campo y códigos HTTP 200, 201, 204, 400, 401, 403 y 404.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "vehiculoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST Registro de usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Alvaro Guerrero\",\n  \"email\": \"nuevo@automarket.com\",\n  \"password\": \"clave123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "registro"]
+            }
+          }
+        },
+        {
+          "name": "POST Registro con errores por campo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Al\",\n  \"email\": \"correo-invalido\",\n  \"password\": \"123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "registro"]
+            }
+          }
+        },
+        {
+          "name": "POST Login admin (guarda token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@automarket.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "POST Login credenciales inválidas (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@automarket.com\",\n  \"password\": \"clave-incorrecta\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "GET Perfil actual (rol desde BD)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/perfil",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "perfil"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehículos (CRUD 6 Endpoints)",
+      "item": [
+        {
+          "name": "1. GET todos los vehículos (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "2. GET vehículo por ID (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET vehículo inexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "999999"]
+            }
+          }
+        },
+        {
+          "name": "3. POST crear vehículo (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.id) { pm.collectionVariables.set('vehiculoId', String(data.id)); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Mazda 3 Grand Touring\",\n  \"category\": \"Sedán\",\n  \"status\": \"Usado\",\n  \"price\": 68500000,\n  \"contact\": \"3101234567\",\n  \"options\": [1, 2, 4],\n  \"img\": \"assets/Ceratoforte2013Gris.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "POST crear vehículo con errores por campo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"category\": \"Deportivo\",\n  \"status\": \"\",\n  \"price\": -500,\n  \"contact\": \"123\",\n  \"options\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "POST crear vehículo sin token (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Toyota Corolla\",\n  \"category\": \"Sedán\",\n  \"status\": \"Nuevo\",\n  \"price\": 95000000,\n  \"contact\": \"3001112233\",\n  \"options\": [1, 2]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos"]
+            }
+          }
+        },
+        {
+          "name": "4. PUT actualizar vehículo completo (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Mazda 3 Grand Touring 2023\",\n  \"category\": \"Sedán\",\n  \"status\": \"Usado\",\n  \"price\": 72000000,\n  \"contact\": \"3109876543\",\n  \"options\": [1, 3, 5],\n  \"img\": \"assets/Ceratoforte2013Gris.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        },
+        {
+          "name": "5. PATCH actualizar vehículo parcialmente (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 69900000,\n  \"status\": \"Nuevo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        },
+        {
+          "name": "6. DELETE eliminar vehículo (204 - requiere admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehiculos/{{vehiculoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "vehiculos", "{{vehiculoId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
