@@ -49,7 +49,7 @@ export async function verificarToken(req, res, next) {
 export function soloAdmin(req, res, next) {
   if (req.usuario?.rol !== "admin") {
     return res.status(403).json({
-      error: "Acceso denegado: solo administradores pueden eliminar vehículos",
+      error: "Acceso denegado: solo administradores pueden realizar esta acción",
     });
   }
   next();

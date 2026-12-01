@@ -38,8 +38,8 @@ Programacion_Web-api/
    SOURCE database.sql;
    ```
    Esto crea la base de datos `automarket_web`, las tablas `usuarios` y `vehiculos`, 3 vehículos iniciales y 2 cuentas de prueba:
-   - **Admin:** `admin@automarket.com` / `admin123` (puede crear, editar y **eliminar**)
-   - **Usuario:** `usuario@automarket.com` / `usuario123` (puede crear y editar; recibe `403` si intenta eliminar)
+   - **Admin:** `admin@automarket.com` / `admin123` (puede crear, editar, ajustar y eliminar vehículos)
+   - **Usuario:** `usuario@automarket.com` / `usuario123` (puede iniciar sesión y consultar el catálogo; recibe `403` si intenta crear, editar, ajustar o eliminar)
 
 2. **Configurar las variables de entorno:**
    Copia `.env.example` a `.env` y coloca tus credenciales locales (el archivo `.env` está en `.gitignore` y no se sube al repositorio):
@@ -71,11 +71,11 @@ Programacion_Web-api/
 - `GET /api/perfil` (`200`, `401`): requiere `Authorization: Bearer <token>` y devuelve los datos del usuario con su rol consultado en la base de datos.
 
 ### Vehículos (6 endpoints CRUD)
-- `GET /api/vehiculos` (`200`, `400`): lista vehículos (admite `?q=`, `?category=`, `?status=`, `?max=`).
-- `GET /api/vehiculos/:id` (`200`, `400`, `404`): obtiene el detalle de un vehículo.
-- `POST /api/vehiculos` *(requiere token)* (`201`, `400`, `401`): crea un vehículo nuevo.
-- `PUT /api/vehiculos/:id` *(requiere token)* (`200`, `400`, `401`, `404`): reemplaza todos los datos del vehículo.
-- `PATCH /api/vehiculos/:id` *(requiere token)* (`200`, `400`, `401`, `404`): actualiza parcialmente los campos enviados (por ejemplo, `price` y `status`).
+- `GET /api/vehiculos` (`200`, `400`): lista pública de vehículos (admite `?q=`, `?category=`, `?status=`, `?max=`).
+- `GET /api/vehiculos/:id` (`200`, `400`, `404`): obtiene el detalle público de un vehículo.
+- `POST /api/vehiculos` *(requiere token + rol `admin`)* (`201`, `400`, `401`, `403`): crea un vehículo nuevo.
+- `PUT /api/vehiculos/:id` *(requiere token + rol `admin`)* (`200`, `400`, `401`, `403`, `404`): reemplaza todos los datos del vehículo.
+- `PATCH /api/vehiculos/:id` *(requiere token + rol `admin`)* (`200`, `400`, `401`, `403`, `404`): actualiza parcialmente los campos enviados (por ejemplo, `price` y `status`).
 - `DELETE /api/vehiculos/:id` *(requiere token + rol `admin`)* (`204`, `400`, `401`, `403`, `404`): elimina un vehículo.
 
 ## Validaciones, seguridad y retos implementados

@@ -193,8 +193,8 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// 3. POST /api/vehiculos (requiere token) -> 201, 400 (errores por campo), 401
-router.post("/", verificarToken, async (req, res) => {
+// 3. POST /api/vehiculos (requiere token + rol admin) -> 201, 400 (errores por campo), 401, 403
+router.post("/", verificarToken, soloAdmin, async (req, res) => {
   const payload = req.body ?? {};
   const { errores, datos } = validarVehiculo(payload, { parcial: false });
 
@@ -218,8 +218,8 @@ router.post("/", verificarToken, async (req, res) => {
   }
 });
 
-// 4. PUT /api/vehiculos/:id (requiere token) -> 200, 400, 401, 404
-router.put("/:id", verificarToken, async (req, res) => {
+// 4. PUT /api/vehiculos/:id (requiere token + rol admin) -> 200, 400, 401, 403, 404
+router.put("/:id", verificarToken, soloAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: "El ID del vehículo no es válido" });
@@ -253,8 +253,8 @@ router.put("/:id", verificarToken, async (req, res) => {
   }
 });
 
-// 5. PATCH /api/vehiculos/:id (requiere token) -> 200, 400, 401, 404
-router.patch("/:id", verificarToken, async (req, res) => {
+// 5. PATCH /api/vehiculos/:id (requiere token + rol admin) -> 200, 400, 401, 403, 404
+router.patch("/:id", verificarToken, soloAdmin, async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) {
     return res.status(400).json({ error: "El ID del vehículo no es válido" });
